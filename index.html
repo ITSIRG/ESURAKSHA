@@ -231,18 +231,18 @@
         if (data.status === 'success' && Array.isArray(data.questions) && data.questions.length > 0) {
           QUESTIONS = data.questions;
           countEl.textContent = QUESTIONS.length;
-          statusEl.textContent = `✅ क्या आप तैयार हैं?`;
+          statusEl.textContent = `Are You Ready?`;
           statusEl.className = 'text-xs text-center text-emerald-400';
           startBtn.disabled = false;
           startBtn.classList.remove('opacity-60', 'cursor-not-allowed');
         } else {
           countEl.textContent = '0';
-          statusEl.textContent = 'Google Sheet की "Questions" tab में अभी कोई सवाल नहीं मिला।';
+          statusEl.textContent = 'Question Not Found';
           statusEl.className = 'text-xs text-center text-amber-400';
         }
       } catch (err) {
         countEl.textContent = '0';
-        statusEl.textContent = 'सवाल लोड नहीं हो सके। इंटरनेट और Web App URL की permission जांचें।';
+        statusEl.textContent = 'Question Not Loaded. Check Internet And Web App URL Permission.';
         statusEl.className = 'text-xs text-center text-rose-400';
       }
     }
@@ -263,14 +263,14 @@
       userContact = contactInput.value.trim();
 
       if (!userName) {
-        errEl.textContent = 'कृपया अपना पूरा नाम enter करें।';
+        errEl.textContent = 'Enter Your Full Name।';
         errEl.classList.remove('hidden');
         nameInput.focus();
         return;
       }
 
       if (!userContact || !isValidContact(userContact)) {
-        errEl.textContent = 'कृपया सही 10-digit मोबाइल नंबर या valid email address enter करें।';
+        errEl.textContent = 'Please Enter Correct 10-digit Mobile Number Or Valid Email Address.';
         errEl.classList.remove('hidden');
         contactInput.focus();
         return;
@@ -388,7 +388,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveResult', ...payload })
         });
-        statusEl.textContent = '✅ आपका रिकॉर्ड सुरक्षित सेव हो गया है।';
+        statusEl.textContent = '✅ Your Record Saved.';
         statusEl.className = 'text-xs text-cyan-300';
         statusEl.classList.remove('hidden');
       } catch (err) {
@@ -692,7 +692,7 @@
   ctx.stroke();
   ctx.fillStyle = '#6ee7b7';
   ctx.font = '800 24px Inter, sans-serif';
-  ctx.fillText(`✅ Verified`, cx + 222, cy + 203);
+  ctx.fillText(`✅Verified`, cx + 222, cy + 203);
 
   // 6. User Name Glassmorphic Ribbon
   roundRect(W / 2 - 330, 818, 660, 84, 18);
