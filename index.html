@@ -6,8 +6,6 @@
   <title>e Suraksha • Cyber Awareness Quiz &amp; Certificate</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  
   <style>
     body {
       background: radial-gradient(circle at top, #0f172a 0%, #0b1120 70%);
@@ -40,13 +38,13 @@
     <!-- Header -->
     <div class="text-center space-y-1">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wider">
-        <span>🛡️ e SURAKSHA MISSION • PS BBD LUCKNOW</span>
+        <span>🛡️ e SURAKSHA MISSION • LUCKNOW</span>
       </div>
       <h1 class="font-orbitron text-xl sm:text-2xl font-extrabold text-white tracking-wide">
         Cyber Awareness Quiz
       </h1>
       <p class="text-xs sm:text-sm text-slate-400">
-        "OTP नहीं, जागरूकता ज़रूरी"
+        "OTP नहीं, जागरूकता ज़रूरी" — क्विज़ पूरा करें और अपना डिजिटल प्रमाण-पत्र पाएं
       </p>
     </div>
 
@@ -123,16 +121,68 @@
         <button onclick="downloadCert()" class="w-full py-3 rounded-xl btn-primary font-orbitron text-xs tracking-wider hover:opacity-95 transition">
           ⬇ DOWNLOAD CERTIFICATE (PNG)
         </button>
-        <button onclick="downloadCertPDF()" class="w-full py-3 rounded-xl btn-primary font-orbitron text-xs tracking-wider hover:opacity-95 transition">
-  ⬇ DOWNLOAD CERTIFICATE (PDF)
-</button>
       </div>
 
       <button onclick="restartQuiz()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-orbitron text-slate-200 transition">
         ↻ RETAKE QUIZ
       </button>
     </div>
+<!-- Selfie Frame Button -->
+<button onclick="openSelfieCamera()" id="openSelfieBtn"
+  class="w-full py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-cyan-400/50 text-cyan-200 font-orbitron text-xs tracking-wider transition">
+  📸 TAKE CYBER AWARENESS SELFIE
+</button>
 
+<!-- Selfie Camera Modal -->
+<div id="selfieModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="glass rounded-2xl p-4 w-full max-w-md space-y-3 text-center">
+    <h3 class="font-orbitron text-sm text-cyan-300">📸 Cyber Aware Selfie</h3>
+
+    <!-- Live Camera -->
+    <div id="cameraViewWrap" class="space-y-3">
+      <div class="relative overflow-hidden rounded-xl border border-cyan-400/40 bg-black aspect-square">
+        <video id="selfieVideo" autoplay playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="captureSelfie()" class="flex-1 py-2.5 rounded-xl btn-primary font-orbitron text-xs">
+          CAPTURE
+        </button>
+        <button onclick="closeSelfieModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-300">
+          CANCEL
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview Before OK -->
+    <div id="previewViewWrap" class="space-y-3 hidden">
+      <canvas id="rawSelfieCanvas" width="800" height="800" class="w-full rounded-xl border border-slate-700"></canvas>
+      <div class="flex gap-2">
+        <button onclick="retakeSelfie()" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-orbitron text-slate-200">
+          ↻ RETAKE
+        </button>
+        <button onclick="applyCyberFrame()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-orbitron">
+          ✓ OK (APPLY FRAME)
+        </button>
+      </div>
+    </div>
+
+    <!-- Final Framed Output -->
+    <div id="framedViewWrap" class="space-y-3 hidden">
+      <canvas id="framedSelfieCanvas" width="1080" height="1080" class="w-full rounded-xl border border-cyan-400/50"></canvas>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="downloadFramedSelfie()" class="py-2.5 rounded-xl btn-primary text-xs font-orbitron">
+          ⬇ DOWNLOAD
+        </button>
+        <button onclick="shareFramedSelfie()" class="py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-orbitron">
+          📤 SHARE
+        </button>
+      </div>
+      <button onclick="closeSelfieModal()" class="w-full py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-300">
+        CLOSE
+      </button>
+    </div>
+  </div>
+</div>
   </div>
 
   <script>
@@ -163,7 +213,7 @@
         if (data.status === 'success' && Array.isArray(data.questions) && data.questions.length > 0) {
           QUESTIONS = data.questions;
           countEl.textContent = QUESTIONS.length;
-          statusEl.textContent = `✅ क्या आप तैयार हैं?`;
+          statusEl.textContent = `✅ ${QUESTIONS.length} सवाल तैयार हैं।`;
           statusEl.className = 'text-xs text-center text-emerald-400';
           startBtn.disabled = false;
           startBtn.classList.remove('opacity-60', 'cursor-not-allowed');
@@ -312,7 +362,7 @@
           method: 'POST',
           body: JSON.stringify({ action: 'saveResult', ...payload })
         });
-        statusEl.textContent = '✅ आपका रिकॉर्ड सुरक्षित सेव हो गया है।';
+        statusEl.textContent = '✅ आपका रिकॉर्ड Google Sheet में सुरक्षित सेव हो गया है।';
         statusEl.classList.remove('hidden');
       } catch (err) {
         statusEl.textContent = '';
@@ -409,24 +459,165 @@
     }
 
     fetchQuestionsFromSheet();
-    function downloadCertPDF() {
-  const { jsPDF } = window.jspdf;
-  const canvas = document.getElementById('certCanvas');
-  const imgData = canvas.toDataURL('image/png', 1.0);
+let cameraStream = null;
 
-  // Landscape PDF matching 1200x800 ratio (3:2)
-  const pdf = new jsPDF({
-    orientation: 'landscape',
-    unit: 'pt',
-    format: [canvas.width, canvas.height]
-  });
+async function openSelfieCamera() {
+  const modal = document.getElementById('selfieModal');
+  modal.classList.remove('hidden');
+  document.getElementById('cameraViewWrap').classList.remove('hidden');
+  document.getElementById('previewViewWrap').classList.add('hidden');
+  document.getElementById('framedViewWrap').classList.add('hidden');
 
-  pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
-
-  const safeName = userName.trim().replace(/\s+/g, '_');
-  pdf.save(`eSuraksha_Certificate_${safeName}.pdf`);
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1080 } },
+      audio: false
+    });
+    document.getElementById('selfieVideo').srcObject = cameraStream;
+  } catch (err) {
+    alert('कैमरा शुरू नहीं हो सका। कृपया ब्राउज़र में Camera Permission की अनुमति दें।');
+    closeSelfieModal();
+  }
 }
 
+function stopCameraStream() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+}
+
+function closeSelfieModal() {
+  stopCameraStream();
+  document.getElementById('selfieModal').classList.add('hidden');
+}
+
+function captureSelfie() {
+  const video = document.getElementById('selfieVideo');
+  const rawCanvas = document.getElementById('rawSelfieCanvas');
+  const ctx = rawCanvas.getContext('2d');
+  const size = Math.min(video.videoWidth, video.videoHeight);
+  const sx = (video.videoWidth - size) / 2;
+  const sy = (video.videoHeight - size) / 2;
+
+  ctx.save();
+  ctx.translate(rawCanvas.width, 0);
+  ctx.scale(-1, 1); // Mirror fix so selfie looks natural
+  ctx.drawImage(video, sx, sy, size, size, 0, 0, rawCanvas.width, rawCanvas.height);
+  ctx.restore();
+
+  stopCameraStream();
+  document.getElementById('cameraViewWrap').classList.add('hidden');
+  document.getElementById('previewViewWrap').classList.remove('hidden');
+}
+
+function retakeSelfie() {
+  openSelfieCamera();
+}
+
+function applyCyberFrame() {
+  const rawCanvas = document.getElementById('rawSelfieCanvas');
+  const canvas = document.getElementById('framedSelfieCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // 1. Cyber Dark Background
+  const bg = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 760);
+  bg.addColorStop(0, '#0f172a');
+  bg.addColorStop(1, '#050811');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Subtle Cyber Grid Lines
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= W; i += 60) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+  }
+
+  // 3. Outer Neon Border
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#06b6d4');
+  grad.addColorStop(1, '#10b981');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 14;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  // 4. Header Branding
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '700 28px Inter, sans-serif';
+  ctx.fillText('🛡️ e SURAKSHA MISSION • PS BBD LUCKNOW', W / 2, 105);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '800 54px Orbitron, sans-serif';
+  ctx.fillText('I AM CYBER AWARE', W / 2, 175);
+
+  // 5. Circular Masked Selfie
+  const cx = W / 2, cy = 530, radius = 290;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(rawCanvas, cx - radius, cy - radius, radius * 2, radius * 2);
+  ctx.restore();
+
+  // Glowing Ring around Selfie
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 6. User Name Badge
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(W / 2 - 280, 845, 560, 74);
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(W / 2 - 280, 845, 560, 74);
+  ctx.fillStyle = '#00f3ff';
+  ctx.font = '800 38px Inter, sans-serif';
+  ctx.fillText((userName || 'CYBER HERO').toUpperCase(), W / 2, 895, 520);
+
+  // 7. Footer Tagline & Helpline
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '600 28px Inter, sans-serif';
+  ctx.fillText('"OTP नहीं, जागरूकता ज़रूरी"', W / 2, 970);
+  ctx.fillStyle = '#10b981';
+  ctx.font = '700 26px Inter, sans-serif';
+  ctx.fillText('Cyber Helpline: 1930', W / 2, 1015);
+
+  document.getElementById('previewViewWrap').classList.add('hidden');
+  document.getElementById('framedViewWrap').classList.remove('hidden');
+}
+
+function downloadFramedSelfie() {
+  const safeName = (userName || 'User').trim().replace(/\s+/g, '_');
+  const link = document.createElement('a');
+  link.download = `eSuraksha_Selfie_${safeName}.png`;
+  link.href = document.getElementById('framedSelfieCanvas').toDataURL('image/png');
+  link.click();
+}
+
+async function shareFramedSelfie() {
+  const canvas = document.getElementById('framedSelfieCanvas');
+  canvas.toBlob(async (blob) => {
+    const file = new File([blob], 'eSuraksha_CyberAware_Selfie.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: 'I am Cyber Aware! 🛡️',
+          text: 'मैंने e Suraksha (PS BBD Lucknow) का Cyber Awareness Quiz पूरा किया। OTP नहीं, जागरूकता ज़रूरी! Helpline: 1930',
+          files: [file]
+        });
+      } catch (err) {}
+    } else {
+      alert('आपके ब्राउज़र में डायरेक्ट शेयर सपोर्ट नहीं है। कृपया Download करके शेयर करें।');
+    }
+  }, 'image/png');
+}
   </script>
 </body>
 </html>
