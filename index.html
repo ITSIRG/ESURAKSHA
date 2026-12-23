@@ -551,88 +551,180 @@
       openSelfieCamera();
     }
 
-    async function applyCyberFrame() {
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
+   async function applyCyberFrame() {
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
 
-      const rawCanvas = document.getElementById('rawSelfieCanvas');
-      const canvas = document.getElementById('framedSelfieCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height;
+  const rawCanvas = document.getElementById('rawSelfieCanvas');
+  const canvas = document.getElementById('framedSelfieCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pct = QUESTIONS.length ? Math.round((score / QUESTIONS.length) * 100) : 100;
 
-      // 1. Cyber Dark Background
-      const bg = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 760);
-      bg.addColorStop(0, '#0f172a');
-      bg.addColorStop(1, '#050811');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
+  // 1. Deep Cyber Gradient Background
+  const bg = ctx.createRadialGradient(W / 2, 420, 100, W / 2, H / 2, 780);
+  bg.addColorStop(0, '#0f2547');
+  bg.addColorStop(0.55, '#0b1120');
+  bg.addColorStop(1, '#030712');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
 
-      // 2. Subtle Cyber Grid Lines
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i <= W; i += 60) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
-      }
+  // 2. Subtle Cyber Grid + Diagonal Accent Glow
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= W; i += 45) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+  }
 
-      // 3. Outer Neon Border
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#06b6d4');
-      grad.addColorStop(1, '#10b981');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 14;
-      ctx.strokeRect(24, 24, W - 48, H - 48);
+  const glowTop = ctx.createRadialGradient(180, 180, 10, 180, 180, 320);
+  glowTop.addColorStop(0, 'rgba(6, 182, 212, 0.25)');
+  glowTop.addColorStop(1, 'rgba(6, 182, 212, 0)');
+  ctx.fillStyle = glowTop;
+  ctx.fillRect(0, 0, W, H);
 
-      // 4. Header Branding
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '700 28px Inter, sans-serif';
-      ctx.fillText('🛡️ e SURAKSHA MISSION • PS BBD LUCKNOW', W / 2, 105);
+  const glowBot = ctx.createRadialGradient(W - 180, H - 180, 10, W - 180, H - 180, 320);
+  glowBot.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+  glowBot.addColorStop(1, 'rgba(16, 185, 129, 0)');
+  ctx.fillStyle = glowBot;
+  ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 54px Orbitron, sans-serif';
-      ctx.fillText('I AM CYBER AWARE', W / 2, 175);
+  // 3. Outer Border + High-Tech Corner HUD Brackets
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#06b6d4');
+  grad.addColorStop(0.5, '#38bdf8');
+  grad.addColorStop(1, '#10b981');
 
-      // 5. Circular Masked Selfie
-      const cx = W / 2, cy = 530, radius = 290;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(rawCanvas, cx - radius, cy - radius, radius * 2, radius * 2);
-      ctx.restore();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
 
-      // Glowing Ring around Selfie
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
-      ctx.stroke();
+  // Corner L-brackets
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 10;
+  const bLen = 85, p = 24;
+  // Top-Left
+  ctx.beginPath(); ctx.moveTo(p, p + bLen); ctx.lineTo(p, p); ctx.lineTo(p + bLen, p); ctx.stroke();
+  // Top-Right
+  ctx.beginPath(); ctx.moveTo(W - p - bLen, p); ctx.lineTo(W - p, p); ctx.lineTo(W - p, p + bLen); ctx.stroke();
+  // Bottom-Left
+  ctx.beginPath(); ctx.moveTo(p, H - p - bLen); ctx.lineTo(p, H - p); ctx.lineTo(p + bLen, H - p); ctx.stroke();
+  // Bottom-Right
+  ctx.beginPath(); ctx.moveTo(W - p - bLen, H - p); ctx.lineTo(W - p, H - p); ctx.lineTo(W - p, H - p - bLen); ctx.stroke();
 
-      // 6. User Name Badge
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(W / 2 - 280, 845, 560, 74);
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(W / 2 - 280, 845, 560, 74);
-      ctx.fillStyle = '#00f3ff';
-      ctx.font = '800 38px Inter, sans-serif';
-      ctx.fillText((userName || 'CYBER HERO').toUpperCase(), W / 2, 895, 520);
+  // Helper: Rounded Rectangle
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
 
-      // 7. Footer Tagline & Helpline
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 28px Inter, sans-serif';
-      ctx.fillText('"OTP नहीं, जागरूकता ज़रूरी"', W / 2, 970);
-      ctx.fillStyle = '#10b981';
-      ctx.font = '700 26px Inter, sans-serif';
-      ctx.fillText('Cyber Helpline: 1930', W / 2, 1015);
+  // 4. Top Mission Pill Badge
+  ctx.textAlign = 'center';
+  roundRect(W / 2 - 290, 58, 580, 48, 24);
+  ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
-      document.getElementById('previewViewWrap').classList.add('hidden');
-      document.getElementById('framedViewWrap').classList.remove('hidden');
-    }
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '700 22px Inter, sans-serif';
+  ctx.fillText('🛡️ e SURAKSHA MISSION • PS BBD LUCKNOW', W / 2, 90);
 
+  // Main Headline with Subtle Glow
+  ctx.save();
+  ctx.shadowColor = 'rgba(6, 182, 212, 0.65)';
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 54px Orbitron, sans-serif';
+  ctx.fillText('I AM CYBER AWARE', W / 2, 175);
+  ctx.restore();
+
+  ctx.fillStyle = '#10b981';
+  ctx.font = '600 22px Inter, sans-serif';
+  ctx.fillText('CYBER AWARENESS CHAMPION • LUCKNOW', W / 2, 212);
+
+  // 5. Circular Selfie with Outer Dashed Radar Ring + Neon Aura
+  const cx = W / 2, cy = 515, radius = 258;
+
+  // Outer Dashed Tech Ring
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([18, 12]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 30, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Glowing Ring
+  ctx.save();
+  ctx.shadowColor = '#06b6d4';
+  ctx.shadowBlur = 35;
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Selfie Image Clipped Circle
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(rawCanvas, cx - radius, cy - radius, radius * 2, radius * 2);
+  ctx.restore();
+
+  // Floating Verified & Score Badge on bottom-right of circle
+  roundRect(cx + 125, cy + 165, 195, 58, 29);
+  ctx.fillStyle = '#052e16';
+  ctx.fill();
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#6ee7b7';
+  ctx.font = '800 24px Inter, sans-serif';
+  ctx.fillText(`✅ ${pct}% PASS`, cx + 222, cy + 203);
+
+  // 6. User Name Glassmorphic Ribbon
+  roundRect(W / 2 - 330, 818, 660, 84, 18);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  ctx.fill();
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = '#00f3ff';
+  ctx.font = '800 40px Inter, sans-serif';
+  ctx.fillText((userName || 'CYBER HERO').toUpperCase(), W / 2, 874, 610);
+
+  // 7. Footer Glass Bar with Tagline & 1930 Helpline
+  roundRect(72, 928, W - 144, 96, 18);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '600 26px Inter, sans-serif';
+  ctx.fillText('"OTP नहीं, जागरूकता ज़रूरी"', W / 2, 968);
+
+  ctx.fillStyle = '#34d399';
+  ctx.font = '700 24px Inter, sans-serif';
+  ctx.fillText('🚨 Cyber Crime Helpline: 1930   |   cybercrime.gov.in', W / 2, 1005);
+
+  document.getElementById('previewViewWrap').classList.add('hidden');
+  document.getElementById('framedViewWrap').classList.remove('hidden');
+}
     function downloadFramedSelfie() {
       const safeName = (userName || 'User').trim().replace(/\s+/g, '_');
       const link = document.createElement('a');
