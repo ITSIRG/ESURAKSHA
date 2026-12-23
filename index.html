@@ -6,6 +6,8 @@
   <title>e Suraksha • Cyber Awareness Quiz &amp; Certificate</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
   <style>
     body {
       background: radial-gradient(circle at top, #0f172a 0%, #0b1120 70%);
@@ -38,13 +40,13 @@
     <!-- Header -->
     <div class="text-center space-y-1">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wider">
-        <span>🛡️ e SURAKSHA MISSION • LUCKNOW</span>
+        <span>🛡️ e SURAKSHA MISSION • PS BBD LUCKNOW</span>
       </div>
       <h1 class="font-orbitron text-xl sm:text-2xl font-extrabold text-white tracking-wide">
         Cyber Awareness Quiz
       </h1>
       <p class="text-xs sm:text-sm text-slate-400">
-        "OTP नहीं, जागरूकता ज़रूरी" — क्विज़ पूरा करें और अपना डिजिटल प्रमाण-पत्र पाएं
+        "OTP नहीं, जागरूकता ज़रूरी"
       </p>
     </div>
 
@@ -121,6 +123,9 @@
         <button onclick="downloadCert()" class="w-full py-3 rounded-xl btn-primary font-orbitron text-xs tracking-wider hover:opacity-95 transition">
           ⬇ DOWNLOAD CERTIFICATE (PNG)
         </button>
+        <button onclick="downloadCertPDF()" class="w-full py-3 rounded-xl btn-primary font-orbitron text-xs tracking-wider hover:opacity-95 transition">
+  ⬇ DOWNLOAD CERTIFICATE (PDF)
+</button>
       </div>
 
       <button onclick="restartQuiz()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-orbitron text-slate-200 transition">
@@ -158,7 +163,7 @@
         if (data.status === 'success' && Array.isArray(data.questions) && data.questions.length > 0) {
           QUESTIONS = data.questions;
           countEl.textContent = QUESTIONS.length;
-          statusEl.textContent = `✅ ${QUESTIONS.length} सवाल तैयार हैं।`;
+          statusEl.textContent = `✅ क्या आप तैयार हैं?`;
           statusEl.className = 'text-xs text-center text-emerald-400';
           startBtn.disabled = false;
           startBtn.classList.remove('opacity-60', 'cursor-not-allowed');
@@ -307,7 +312,7 @@
           method: 'POST',
           body: JSON.stringify({ action: 'saveResult', ...payload })
         });
-        statusEl.textContent = '✅ आपका रिकॉर्ड Google Sheet में सुरक्षित सेव हो गया है।';
+        statusEl.textContent = '✅ आपका रिकॉर्ड सुरक्षित सेव हो गया है।';
         statusEl.classList.remove('hidden');
       } catch (err) {
         statusEl.textContent = '';
@@ -404,6 +409,24 @@
     }
 
     fetchQuestionsFromSheet();
+    function downloadCertPDF() {
+  const { jsPDF } = window.jspdf;
+  const canvas = document.getElementById('certCanvas');
+  const imgData = canvas.toDataURL('image/png', 1.0);
+
+  // Landscape PDF matching 1200x800 ratio (3:2)
+  const pdf = new jsPDF({
+    orientation: 'landscape',
+    unit: 'pt',
+    format: [canvas.width, canvas.height]
+  });
+
+  pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+
+  const safeName = userName.trim().replace(/\s+/g, '_');
+  pdf.save(`eSuraksha_Certificate_${safeName}.pdf`);
+}
+
   </script>
 </body>
 </html>
